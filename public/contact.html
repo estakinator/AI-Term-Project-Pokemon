@@ -1,15 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#fff7f6">
+    <title>Contact — Poképarty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="contact.css">
+    <script type="module" src="contact.js"></script>
 </head>
+<body class="contact-page">
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Poképarty home"><span class="brand-mark">◉</span> poképarty<span class="brand-period">.</span></a>
+        <a class="api-credit" href="index.html">BACK TO TEAM BUILDER <span>↗</span></a>
+    </header>
+    <main class="contact-shell">
+        <section class="contact-heading">
+            <p class="eyebrow"><span>GOT A QUESTION OR IDEA?</span></p>
+            <h1>Send a little<br><span>message.</span></h1>
+            <p>Bug spotted? Have an idea for the next adventure? Send me a note and I’ll get back to you.</p>
+        </section>
+        <form id="contact-form" class="contact-card">
+            <label for="sender-name">Your name</label>
+            <input id="sender-name" name="name" type="text" autocomplete="name" placeholder="Ash Ketchum" required maxlength="100">
 
-<body>
+            <label for="sender-email">Your email</label>
+            <input id="sender-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
 
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" placeholder="What’s on your mind?" required maxlength="150">
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="6" placeholder="Write your message here..." required maxlength="5000"></textarea>
+
+            <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
+            <button class="contact-submit" type="submit">Send message <span>↗</span></button>
+            <p class="contact-note">Your email app will open with your message ready to send.</p>
+        </form>
+        <footer class="login-footer">MADE FOR TRAINERS WITH BIG PLANS</footer>
+    </main>
 </body>
-
 </html>
