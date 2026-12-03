@@ -1,15 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Join Poképarty</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script type="module" src="login.js"></script>
 </head>
+<body class="login-page">
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Poképarty home"><span class="brand-mark">◉</span> poképarty<span class="brand-period">.</span></a>
+        <a class="api-credit" href="index.html">BACK TO TEAM BUILDER <span>↗</span></a>
+    </header>
+    <main class="login-shell">
+        <section class="login-card">
+            <div class="login-emblem" aria-hidden="true">◉</div>
+            <p class="eyebrow"><span>YOUR JOURNEY STARTS HERE</span></p>
+            <h1 id="form-title">Join the party.</h1>
+            <p class="login-intro" id="form-description">Create an account to get started. Your next favorite team is waiting.</p>
 
-<body>
+            <form id="auth-form">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+                <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+                <button id="submit-button" class="login-submit" type="submit">Create account <span>↗</span></button>
+            </form>
 
+            <p class="mode-switch"><span id="mode-prompt">Already have an account?</span> <button id="mode-toggle" type="button">Sign in</button></p>
+            <div class="login-divider"><span>OR</span></div>
+            <a class="guest-button" href="index.html">Continue as a guest <span>→</span></a>
+            <p class="guest-note">You can explore the team builder without an account.</p>
+        </section>
+        <p class="login-footer">MADE FOR TRAINERS WITH BIG PLANS</p>
+    </main>
 </body>
-
 </html>
