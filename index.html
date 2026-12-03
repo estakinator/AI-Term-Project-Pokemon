@@ -1,16 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Poképarty — Build your team</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script src="main.js"></script>
+    <script src="main.js" defer></script>
 </head>
-
 <body>
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Poképarty home"><span class="brand-mark">◉</span> poképarty<span class="brand-period">.</span></a>
+        <div class="topbar-note"><span class="live-dot"></span> YOUR NEXT GREAT ADVENTURE STARTS HERE</div>
+        <a class="api-credit" href="https://pokeapi.co/" target="_blank" rel="noreferrer">POWERED BY POKÉAPI <span>↗</span></a>
+    </header>
 
+    <main class="page-shell">
+        <section class="intro">
+            <div class="intro-copy">
+                <p class="eyebrow"><span>01</span> &nbsp; YOUR ADVENTURE, YOUR WAY</p>
+                <h1>Build your<br><span>dream team.</span></h1>
+                <p class="intro-text">Every great journey starts with a team. Find your favorites, check out their stats, and make a lineup that feels like you.</p>
+            </div>
+            <div class="intro-art" aria-hidden="true">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="sunburst">✳</div><div class="art-ball"><span></span></div>
+                <span class="art-star star-a">✦</span><span class="art-star star-b">✧</span>
+                <span class="art-caption">GOTTA BUILD 'EM ALL</span>
+            </div>
+        </section>
+
+        <section class="builder-layout" aria-label="Pokémon team builder">
+            <div class="search-column">
+                <div class="section-heading">
+                    <div><p class="eyebrow"><span>01</span> &nbsp; FIND YOUR POKÉMON</p><h2>Who’s joining?</h2></div>
+                    <span class="heading-scribble" aria-hidden="true">✳</span>
+                </div>
+                <form id="search-form" class="search-box" role="search">
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+                    <label class="sr-only" for="pokemon-search">Search Pokémon by name or Pokédex number</label>
+                    <input id="pokemon-search" type="search" placeholder="Try “Pikachu” or “25”..." autocomplete="off" spellcheck="false">
+                    <kbd>↵</kbd>
+                </form>
+                <p class="search-hint">Search by name or Pokédex number. There are no wrong picks.</p>
+                <div id="search-results" class="search-results" aria-live="polite">
+                    <div class="empty-search"><span class="empty-search-icon">✳</span><strong>Start with a favorite.</strong><span>Search any Pokémon to see the details.</span></div>
+                </div>
+                <div id="pokemon-detail" class="pokemon-detail" hidden></div>
+            </div>
+
+            <aside class="team-panel" aria-label="Your team">
+                <div class="team-panel-top">
+                    <div><p class="eyebrow"><span>02</span> &nbsp; THE LINEUP</p><h2>Your team<span class="team-spark">✳</span></h2></div>
+                    <span id="team-count" class="team-count">0 <span>/ 6</span></span>
+                </div>
+                <div class="team-progress" aria-label="Team slots filled"><span id="progress-fill"></span></div>
+                <div id="team-slots" class="team-slots" aria-live="polite"></div>
+                <div class="team-footer"><span class="footer-dot"></span><span id="team-message">A team of six is waiting to happen.</span><button id="clear-team" class="clear-button" type="button" disabled>Clear all <span>↗</span></button></div>
+            </aside>
+        </section>
+        <footer class="page-footer"><span>MADE FOR TRAINERS WITH BIG PLANS</span><span>NO. 001 — 1025</span></footer>
+    </main>
 </body>
-
 </html>
