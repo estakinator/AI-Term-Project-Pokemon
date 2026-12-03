@@ -330,7 +330,7 @@ function renderTeam() {
             <span class="slot-number">0${index + 1}</span>
             <img class="slot-image" src="${pokemon.image || artworkUrl(pokemon.id)}" alt="" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png'">
             <span class="slot-name">${titleCase(pokemon.name)}</span>
-            <span class="slot-meta">${(pokemon.types || []).map(type => type.slice(0, 3)).join(' / ')}</span>
+            <span class="slot-meta">${(pokemon.types || []).map(type => `<span class="type-pill type-${type}">${type}</span>`).join('')}</span>
             <button class="remove-button" type="button" data-id="${pokemon.id}" aria-label="Remove ${titleCase(pokemon.name)} from team">×</button>
         </div>`).join('');
     const empty = Array.from({ length: 6 - team.length }, (_, index) => `

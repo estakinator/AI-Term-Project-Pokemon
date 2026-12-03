@@ -103,6 +103,38 @@ body {
     text-decoration: none
 }
 
+.header-contact {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+    border: 1px solid #eed0d0;
+    border-radius: 999px;
+    color: #b92732;
+    font: 600 11px var(--sans);
+    text-decoration: none;
+    transition: background .15s, border-color .15s;
+}
+
+.header-actions,
+.account-actions {
+    display: flex;
+    align-items: center;
+}
+
+.header-actions {
+    gap: 14px;
+    margin-left: auto;
+}
+
+.account-actions {
+    gap: 8px;
+}
+
+.header-contact:hover,
+.header-contact[aria-current="page"] {
+    border-color: #e28b8f;
+    background: #fff0f0;
+}
+
 .api-credit span {
     font-size: 14px;
     margin-left: 5px
@@ -549,6 +581,21 @@ body {
 .type-steel {
     background: #e1e5e8;
     color: #5c6d77
+}
+
+.type-normal {
+    background: #e8e3d9;
+    color: #756b58
+}
+
+.type-flying {
+    background: #e2e4f4;
+    color: #626a9a
+}
+
+.type-dragon {
+    background: #e5def4;
+    color: #70599a
 }
 
 .detail-stats {
@@ -1369,6 +1416,81 @@ body {
 
 .remove-button:hover {
     color: #b92732
+}
+
+/* Larger artwork and square team cards */
+.team-slots {
+    grid-auto-rows: auto;
+    align-items: stretch;
+}
+
+.team-slot,
+.empty-slot {
+    position: relative;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+}
+
+.team-slot {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 12px 12px;
+}
+
+.team-slot .slot-number {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    width: auto;
+}
+
+.team-slot .slot-image {
+    width: min(72%, 170px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+}
+
+.team-slot .slot-name {
+    flex: 0 0 auto;
+    font-size: 14px;
+}
+
+.team-slot .slot-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 11px;
+    text-transform: none;
+}
+
+.team-slot .slot-meta .type-pill {
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .25px;
+}
+
+.team-slot .remove-button {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+}
+
+.empty-slot {
+    justify-content: center;
+    padding: 14px;
+    text-align: center;
+}
+
+.empty-slot .slot-number {
+    position: absolute;
+    top: 10px;
+    left: 12px;
 }
 
 .slot-number,
