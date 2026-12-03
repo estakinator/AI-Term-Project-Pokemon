@@ -29,6 +29,7 @@ let currentUser = null;
 let teamReady = false;
 let ttsRequestId = 0;
 let currentTtsAudio = null;
+let hfAccessToken = '';
 let cloudSaveQueue = Promise.resolve();
 
 function loadTeam(key) {
@@ -176,6 +177,9 @@ function renderDetails(pokemon) {
             <p class="eyebrow"><span>POKÉDEX ENTRY</span></p>
             <p class="pokedex-genus">Loading category…</p>
             <p class="pokedex-description" aria-live="polite">Loading English Pokédex entry…</p>
+            <label class="hf-token-label" for="hf-access-token">Hugging Face token <span>(optional)</span></label>
+            <input class="hf-token-input" id="hf-access-token" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…" aria-describedby="hf-token-note">
+            <p class="hf-token-note" id="hf-token-note">Use your Hugging Face access token for your available Space compute. It stays in this tab and is not saved.</p>
             <div class="pokedex-audio-controls">
                 <button class="read-entry-button" type="button" disabled>Read entry aloud</button>
                 <span class="pokedex-audio-status" role="status" aria-live="polite"></span>
@@ -183,6 +187,12 @@ function renderDetails(pokemon) {
             <audio class="pokedex-audio" controls hidden></audio>
         </section>
         <button class="add-button" type="button" ${!teamReady || inTeam || team.length >= 6 ? 'disabled' : ''}>${!teamReady ? 'Loading your team…' : inTeam ? 'Already on your team' : team.length >= 6 ? 'Your team is full' : '＋ Add to team'}</button>`;
+
+    const tokenInput = detailPanel.querySelector('.hf-token-input');
+    tokenInput.value = hfAccessToken;
+    tokenInput.addEventListener('input', () => {
+        hfAccessToken = tokenInput.value;
+    });
 
     const genusElement = detailPanel.querySelector('.pokedex-genus');
     const descriptionElement = detailPanel.querySelector('.pokedex-description');
@@ -255,7 +265,8 @@ async function readPokedexEntry(pokemon, description) {
 
     try {
         const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js');
-        const client = await Client.connect('Qwen/Qwen3-TTS');
+        const token = hfAccessToken.trim();
+        const client = await Client.connect('Qwen/Qwen3-TTS', token ? { token } : {});
         const response = await client.predict('/generate_voice_design', {
             text: description,
             language: 'Auto',

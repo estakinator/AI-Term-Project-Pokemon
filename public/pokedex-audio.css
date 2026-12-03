@@ -1,3 +1,40 @@
+.hf-token-label {
+    display: block;
+    margin-top: 14px;
+    color: #413434;
+    font: 600 11px var(--sans);
+}
+
+.hf-token-label span {
+    color: #8a7777;
+    font-weight: 400;
+}
+
+.hf-token-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    margin-top: 6px;
+    padding: 7px 10px;
+    border: 1px solid #e2cccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #302727;
+    font: 12px var(--sans);
+}
+
+.hf-token-input:focus {
+    border-color: #c52d38;
+    outline: 2px solid #f3d4d5;
+}
+
+.hf-token-note {
+    margin: 5px 0 0;
+    color: #7a6c6b;
+    font: 10px/1.45 var(--sans);
+}
+
 .pokedex-audio-controls {
     display: flex;
     align-items: center;
