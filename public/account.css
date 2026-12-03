@@ -1,0 +1,53 @@
+.account-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.account-label {
+    max-width: 190px;
+    overflow: hidden;
+    color: #807575;
+    font: 10px var(--mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-label[data-state="syncing"] {
+    color: #b45a60;
+}
+
+.account-label[data-state="error"] {
+    color: #b92732;
+}
+
+.sign-out-button {
+    cursor: pointer;
+    font-family: var(--mono);
+    background: transparent;
+}
+
+.sign-out-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.page-footer a {
+    color: var(--green-dark);
+    text-decoration: none;
+}
+
+.page-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .account-actions {
+        gap: 6px;
+    }
+
+    .account-label {
+        max-width: 90px;
+        font-size: 8px;
+    }
+}

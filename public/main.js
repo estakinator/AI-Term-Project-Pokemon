@@ -1,5 +1,9 @@
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { firebaseConfig } from './firebase-config.js';
+
 const API_BASE = 'https://pokeapi.co/api/v2/pokemon/';
-const STORAGE_KEY = 'pokeparty-team-v1';
 
 const searchInput = document.querySelector('#pokemon-search');
 const searchResults = document.querySelector('#search-results');
@@ -9,24 +13,72 @@ const teamCount = document.querySelector('#team-count');
 const progressFill = document.querySelector('#progress-fill');
 const clearButton = document.querySelector('#clear-team');
 const teamMessage = document.querySelector('#team-message');
+const accountLabel = document.querySelector('#account-label');
+const accountLink = document.querySelector('#account-link');
+const signOutButton = document.querySelector('#sign-out-button');
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
 let catalog = [];
-let team = loadTeam();
+let team = [];
 let searchTimer;
 let activeRequest = 0;
 let selectedPokemon = null;
+let currentUser = null;
+let teamReady = false;
+let cloudSaveQueue = Promise.resolve();
 
-function loadTeam() {
+function loadTeam(key) {
     try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        return Array.isArray(saved) ? saved.filter(pokemon => pokemon && Number.isInteger(pokemon.id)).slice(0, 6) : [];
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        return validateTeam(saved);
     } catch {
         return [];
     }
 }
 
+function validateTeam(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    return value.filter(pokemon => {
+        if (!pokemon || !Number.isInteger(pokemon.id) || typeof pokemon.name !== 'string' || seen.has(pokemon.id)) return false;
+        seen.add(pokemon.id);
+        return true;
+    }).slice(0, 6).map(pokemon => ({
+        id: pokemon.id,
+        name: pokemon.name,
+        types: Array.isArray(pokemon.types) ? pokemon.types.filter(type => typeof type === 'string').slice(0, 2) : [],
+        image: typeof pokemon.image === 'string' ? pokemon.image : artworkUrl(pokemon.id)
+    }));
+}
+
 function saveTeam() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(team));
+    if (!currentUser) return;
+    const localKey = `pokeparty-team-${currentUser.uid}`;
+    try {
+        localStorage.setItem(localKey, JSON.stringify(team));
+    } catch (error) {
+        console.error('Could not save the local team copy.', error);
+    }
+    if (currentUser) {
+        const user = currentUser;
+        const snapshot = team.map(member => ({ ...member }));
+        cloudSaveQueue = cloudSaveQueue.then(() => setDoc(doc(db, 'users', user.uid), {
+            team: snapshot,
+            updatedAt: serverTimestamp()
+        }, { merge: true })).then(() => {
+            if (currentUser?.uid === user.uid) setAccountStatus(user.email || 'Account', 'cloud');
+        }).catch(error => {
+            console.error('Could not sync team to Firestore.', error);
+            if (currentUser?.uid === user.uid) setAccountStatus('Sync paused', 'error');
+        });
+    }
+}
+
+function setAccountStatus(label, state = '') {
+    accountLabel.textContent = label;
+    accountLabel.dataset.state = state;
 }
 
 function titleCase(value) {
@@ -113,12 +165,12 @@ function renderDetails(pokemon) {
         </div>
         <div class="detail-stats">${stats}</div>
         <p class="detail-abilities"><strong>Abilities</strong> &nbsp; ${abilities} &nbsp;·&nbsp; ${(pokemon.height / 10).toFixed(1)} m &nbsp;·&nbsp; ${(pokemon.weight / 10).toFixed(1)} kg</p>
-        <button class="add-button" type="button" ${inTeam || team.length >= 6 ? 'disabled' : ''}>${inTeam ? 'Already on your team' : team.length >= 6 ? 'Your team is full' : '＋ Add to team'}</button>`;
+        <button class="add-button" type="button" ${!teamReady || inTeam || team.length >= 6 ? 'disabled' : ''}>${!teamReady ? 'Loading your team…' : inTeam ? 'Already on your team' : team.length >= 6 ? 'Your team is full' : '＋ Add to team'}</button>`;
     detailPanel.querySelector('.add-button').addEventListener('click', () => addToTeam(pokemon));
 }
 
 function addToTeam(pokemon) {
-    if (team.length >= 6 || team.some(member => member.id === pokemon.id)) return;
+    if (!teamReady || team.length >= 6 || team.some(member => member.id === pokemon.id)) return;
     team.push({
         id: pokemon.id,
         name: pokemon.name,
@@ -131,6 +183,7 @@ function addToTeam(pokemon) {
 }
 
 function removeFromTeam(id) {
+    if (!teamReady) return;
     team = team.filter(pokemon => pokemon.id !== id);
     saveTeam();
     renderTeam();
@@ -140,7 +193,7 @@ function removeFromTeam(id) {
 function renderTeam() {
     teamCount.innerHTML = `${team.length} <span>/ 6</span>`;
     progressFill.style.width = `${team.length / 6 * 100}%`;
-    clearButton.disabled = team.length === 0;
+    clearButton.disabled = !teamReady || team.length === 0;
     teamMessage.textContent = team.length === 6 ? 'Looking like a champion team.' : team.length ? `${6 - team.length} more ${6 - team.length === 1 ? 'spot' : 'spots'} to fill.` : 'A team of six is waiting to happen.';
     const filled = team.map((pokemon, index) => `
         <div class="team-slot" role="button" tabindex="0" data-id="${pokemon.id}" aria-label="View ${titleCase(pokemon.name)} stats">
@@ -181,8 +234,72 @@ searchResults.addEventListener('click', event => {
     if (card) showDetails(Number(card.dataset.id));
 });
 clearButton.addEventListener('click', () => {
+    if (!teamReady) return;
     team = [];
     saveTeam();
+    renderTeam();
+    if (selectedPokemon) renderDetails(selectedPokemon);
+});
+
+signOutButton.addEventListener('click', async () => {
+    signOutButton.disabled = true;
+    try {
+        await signOut(auth);
+    } catch (error) {
+        console.error('Could not sign out.', error);
+        setAccountStatus('Sign out failed', 'error');
+    } finally {
+        signOutButton.disabled = false;
+    }
+});
+
+onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if (!user) {
+        teamReady = true;
+        accountLink.hidden = false;
+        signOutButton.hidden = true;
+        setAccountStatus('Guest');
+        team = [];
+        renderTeam();
+        if (selectedPokemon) renderDetails(selectedPokemon);
+        return;
+    }
+
+    teamReady = false;
+    team = [];
+    renderTeam();
+    if (selectedPokemon) renderDetails(selectedPokemon);
+    accountLink.hidden = true;
+    signOutButton.hidden = false;
+    setAccountStatus('Syncing team…', 'syncing');
+    try {
+        const userTeamRef = doc(db, 'users', user.uid);
+        const userTeamSnapshot = await getDoc(userTeamRef);
+        if (currentUser?.uid !== user.uid) return;
+
+        if (userTeamSnapshot.exists()) {
+            team = validateTeam(userTeamSnapshot.data().team);
+        } else {
+            // A new account starts with an empty team; guest teams are never imported.
+            team = [];
+            await setDoc(userTeamRef, { team, updatedAt: serverTimestamp() });
+        }
+        if (currentUser?.uid !== user.uid) return;
+        try {
+            localStorage.setItem(`pokeparty-team-${user.uid}`, JSON.stringify(team));
+        } catch (error) {
+            console.error('Could not cache the account team locally.', error);
+        }
+        setAccountStatus(user.email || 'Account', 'cloud');
+    } catch (error) {
+        if (currentUser?.uid !== user.uid) return;
+        console.error('Could not load team from Firestore.', error);
+        team = loadTeam(`pokeparty-team-${user.uid}`);
+        setAccountStatus('Offline team', 'error');
+    }
+    if (currentUser?.uid !== user.uid) return;
+    teamReady = true;
     renderTeam();
     if (selectedPokemon) renderDetails(selectedPokemon);
 });

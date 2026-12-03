@@ -9,13 +9,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script src="main.js" defer></script>
+    <link rel="stylesheet" href="account.css">
+    <script type="module" src="main.js"></script>
 </head>
 <body>
     <header class="topbar">
         <a class="brand" href="index.html" aria-label="Poképarty home"><span class="brand-mark">◉</span> poképarty<span class="brand-period">.</span></a>
         <div class="topbar-note"><span class="live-dot"></span> YOUR NEXT GREAT ADVENTURE STARTS HERE</div>
-        <a class="account-link" href="login.html">Sign in <span>↗</span></a>
+        <div class="account-actions">
+            <span id="account-label" class="account-label">Guest</span>
+            <a id="account-link" class="account-link" href="login.html">Sign in <span>↗</span></a>
+            <button id="sign-out-button" class="account-link sign-out-button" type="button" hidden>Sign out</button>
+        </div>
         <a class="api-credit" href="https://pokeapi.co/" target="_blank" rel="noreferrer">POWERED BY POKÉAPI <span>↗</span></a>
     </header>
 
