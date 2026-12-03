@@ -56,7 +56,7 @@ modeToggle.addEventListener('click', () => {
     submitButton.innerHTML = isCreatingAccount ? 'Create account <span>↗</span>' : 'Sign in <span>↗</span>';
     passwordInput.autocomplete = isCreatingAccount ? 'new-password' : 'current-password';
     passwordInput.placeholder = isCreatingAccount ? 'At least 6 characters' : 'Your password';
-    modePrompt.textContent = isCreatingAccount ? 'Already have an account?' : 'New to Poképarty?';
+    modePrompt.textContent = isCreatingAccount ? 'Already have an account?' : 'New to Poke Team Builder?';
     modeToggle.textContent = isCreatingAccount ? 'Sign in' : 'Create account';
     setMessage(configIsReady ? '' : 'Add your Firebase web app settings to firebase-config.js to enable accounts.', configIsReady ? '' : 'info');
 });
