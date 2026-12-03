@@ -105,6 +105,7 @@ async function loadCatalog() {
 }
 
 function renderSearch(items) {
+    searchResults.hidden = !items.length;
     if (!items.length) {
         searchResults.innerHTML = '<div class="no-results">No PokÃƒÂ©mon found. Try another name or PokÃƒÂ©dex number.</div>';
         return;
@@ -121,10 +122,12 @@ async function searchPokemon() {
     selectedPokemon = null;
     detailPanel.hidden = true;
     if (!query) {
+        searchResults.hidden = true;
         searchResults.innerHTML = '<div class="empty-search"><span class="empty-search-icon">Ã¢Å“Â³</span><strong>Start with a favorite.</strong><span>Search any PokÃƒÂ©mon to see the details.</span></div>';
         return;
     }
     const requestId = ++activeRequest;
+    searchResults.hidden = false;
     searchResults.innerHTML = '<div class="loading">Searching the PokÃƒÂ©dexÃ¢â‚¬Â¦</div>';
     try {
         const entries = await loadCatalog();

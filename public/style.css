@@ -1554,3 +1554,13 @@ body {
     border-color: #df343e;
     box-shadow: 0 0 0 3px #df343e1a
 }
+
+/* Let the search panel follow its content instead of matching the team panel. */
+.builder-layout {
+    align-items: start;
+}
+
+.search-column {
+    align-self: start;
+    min-height: 0;
+}
