@@ -1,0 +1,56 @@
+.pokedex-audio-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.read-entry-button {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid #e9bfc0;
+    border-radius: 4px;
+    background: #fff1f1;
+    color: #b92732;
+    font: 600 10px var(--sans);
+    cursor: pointer;
+}
+
+.read-entry-button:hover:not(:disabled) {
+    background: #ffe7e8;
+}
+
+.read-entry-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.pokedex-audio-status {
+    color: #7a6c6b;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.pokedex-audio-status[data-type="error"] {
+    color: #a32630;
+}
+
+.pokedex-audio {
+    display: block;
+    width: 100%;
+    height: 38px;
+    margin-top: 10px;
+}
+
+.pokedex-audio[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .pokedex-audio-controls {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+}

@@ -27,6 +27,8 @@ let activeRequest = 0;
 let selectedPokemon = null;
 let currentUser = null;
 let teamReady = false;
+let ttsRequestId = 0;
+let currentTtsAudio = null;
 let cloudSaveQueue = Promise.resolve();
 
 function loadTeam(key) {
@@ -92,7 +94,7 @@ function artworkUrl(id) {
 async function loadCatalog() {
     if (catalog.length) return catalog;
     const response = await fetch(`${API_BASE}?limit=2000`);
-    if (!response.ok) throw new Error('Could not load the Pokémon catalog.');
+    if (!response.ok) throw new Error('Could not load the PokÃƒÂ©mon catalog.');
     const data = await response.json();
     catalog = data.results.map(item => {
         const id = Number(item.url.match(/\/pokemon\/(\d+)\/$/)?.[1]);
@@ -103,7 +105,7 @@ async function loadCatalog() {
 
 function renderSearch(items) {
     if (!items.length) {
-        searchResults.innerHTML = '<div class="no-results">No Pokémon found. Try another name or Pokédex number.</div>';
+        searchResults.innerHTML = '<div class="no-results">No PokÃƒÂ©mon found. Try another name or PokÃƒÂ©dex number.</div>';
         return;
     }
     searchResults.innerHTML = `<div class="result-list">${items.map(pokemon => `
@@ -118,11 +120,11 @@ async function searchPokemon() {
     selectedPokemon = null;
     detailPanel.hidden = true;
     if (!query) {
-        searchResults.innerHTML = '<div class="empty-search"><span class="empty-search-icon">✳</span><strong>Start with a favorite.</strong><span>Search any Pokémon to see the details.</span></div>';
+        searchResults.innerHTML = '<div class="empty-search"><span class="empty-search-icon">Ã¢Å“Â³</span><strong>Start with a favorite.</strong><span>Search any PokÃƒÂ©mon to see the details.</span></div>';
         return;
     }
     const requestId = ++activeRequest;
-    searchResults.innerHTML = '<div class="loading">Searching the Pokédex…</div>';
+    searchResults.innerHTML = '<div class="loading">Searching the PokÃƒÂ©dexÃ¢â‚¬Â¦</div>';
     try {
         const entries = await loadCatalog();
         if (requestId !== activeRequest) return;
@@ -138,10 +140,10 @@ async function showDetails(id) {
     const requestId = ++activeRequest;
     document.querySelectorAll('.result-card').forEach(card => card.classList.toggle('selected', Number(card.dataset.id) === id));
     detailPanel.hidden = false;
-    detailPanel.innerHTML = '<div class="loading">Fetching Pokémon details…</div>';
+    detailPanel.innerHTML = '<div class="loading">Fetching PokÃƒÂ©mon detailsÃ¢â‚¬Â¦</div>';
     try {
         const response = await fetch(`${API_BASE}${id}/`);
-        if (!response.ok) throw new Error('Could not load this Pokémon.');
+        if (!response.ok) throw new Error('Could not load this PokÃƒÂ©mon.');
         const pokemon = await response.json();
         if (requestId !== activeRequest) return;
         selectedPokemon = pokemon;
@@ -153,6 +155,11 @@ async function showDetails(id) {
 }
 
 function renderDetails(pokemon) {
+    if (currentTtsAudio) {
+        currentTtsAudio.pause();
+        currentTtsAudio = null;
+    }
+    ttsRequestId += 1;
     const inTeam = team.some(member => member.id === pokemon.id);
     const types = pokemon.types.map(type => `<span class="type-pill type-${type.type.name}">${type.type.name}</span>`).join('');
     const statNames = { hp: 'HP', attack: 'Attack', defense: 'Defense', 'special-attack': 'Sp. atk', 'special-defense': 'Sp. def', speed: 'Speed' };
@@ -165,10 +172,122 @@ function renderDetails(pokemon) {
         </div>
         <div class="detail-stats">${stats}</div>
         <p class="detail-abilities"><strong>Abilities</strong> &nbsp; ${abilities} &nbsp;·&nbsp; ${(pokemon.height / 10).toFixed(1)} m &nbsp;·&nbsp; ${(pokemon.weight / 10).toFixed(1)} kg</p>
+        <section class="pokedex-info" aria-label="Pokédex information">
+            <p class="eyebrow"><span>POKÉDEX ENTRY</span></p>
+            <p class="pokedex-genus">Loading category…</p>
+            <p class="pokedex-description" aria-live="polite">Loading English Pokédex entry…</p>
+            <div class="pokedex-audio-controls">
+                <button class="read-entry-button" type="button" disabled>Read entry aloud</button>
+                <span class="pokedex-audio-status" role="status" aria-live="polite"></span>
+            </div>
+            <audio class="pokedex-audio" controls hidden></audio>
+        </section>
         <button class="add-button" type="button" ${!teamReady || inTeam || team.length >= 6 ? 'disabled' : ''}>${!teamReady ? 'Loading your team…' : inTeam ? 'Already on your team' : team.length >= 6 ? 'Your team is full' : '＋ Add to team'}</button>`;
+
+    const genusElement = detailPanel.querySelector('.pokedex-genus');
+    const descriptionElement = detailPanel.querySelector('.pokedex-description');
+    fetchPokemonDescription(pokemon).then(({ genus, description }) => {
+        if (!detailPanel.contains(descriptionElement)) return;
+        genusElement.textContent = genus ? `Category: ${genus}` : '';
+        descriptionElement.textContent = description;
+        detailPanel.querySelector('.read-entry-button').disabled = false;
+    }).catch(error => {
+        if (!detailPanel.contains(descriptionElement)) return;
+        genusElement.textContent = '';
+        descriptionElement.textContent = error.message || 'Could not load this Pokédex entry.';
+        descriptionElement.dataset.type = 'error';
+    });
+
+    detailPanel.querySelector('.read-entry-button').addEventListener('click', () => {
+        readPokedexEntry(pokemon, descriptionElement.textContent);
+    });
     detailPanel.querySelector('.add-button').addEventListener('click', () => addToTeam(pokemon));
 }
+async function fetchPokemonDescription(pokemon) {
+    const speciesUrl = pokemon.species?.url || `https://pokeapi.co/api/v2/pokemon-species/${pokemon.id}/`;
+    const response = await fetch(speciesUrl);
+    if (!response.ok) throw new Error('Could not load this PokÃ©monâ€™s PokÃ©dex information. Please try again.');
+    const species = await response.json();
+    const englishEntry = species.flavor_text_entries.find(item => item.language?.name === 'en');
+    const englishGenus = species.genera.find(item => item.language?.name === 'en')?.genus || '';
+    const description = englishEntry?.flavor_text || englishGenus;
+    if (!description) throw new Error('No English PokÃ©dex entry was found for this PokÃ©mon.');
+    return {
+        genus: englishGenus,
+        description: description.replace(/[\f\n\r]+/g, ' ').replace(/\s+/g, ' ').trim()
+    };
+}
+function findAudioUrl(value) {
+    if (typeof value === 'string') {
+        if (/^(https?:|blob:|data:)/i.test(value)) return value;
+        if (value.startsWith('/')) return `https://qwen-qwen3-tts.hf.space${value}`;
+        return `https://qwen-qwen3-tts.hf.space/gradio_api/file=${encodeURIComponent(value)}`;
+    }
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            const url = findAudioUrl(item);
+            if (url) return url;
+        }
+        return '';
+    }
+    if (value && typeof value === 'object') {
+        if (typeof value.url === 'string') return value.url;
+        if (typeof value.path === 'string') return findAudioUrl(value.path);
+        if (value.data) return findAudioUrl(value.data);
+    }
+    return '';
+}
 
+async function readPokedexEntry(pokemon, description) {
+    const button = detailPanel.querySelector('.read-entry-button');
+    const status = detailPanel.querySelector('.pokedex-audio-status');
+    const audio = detailPanel.querySelector('.pokedex-audio');
+    if (!button || !status || !audio || !description || description.startsWith('Loading')) return;
+
+    const requestId = ++ttsRequestId;
+    button.disabled = true;
+    button.textContent = 'Generating professor voice…';
+    status.textContent = '';
+    delete status.dataset.type;
+    audio.hidden = true;
+    audio.pause();
+    audio.removeAttribute('src');
+
+    try {
+        const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js');
+        const client = await Client.connect('Qwen/Qwen3-TTS');
+        const response = await client.predict('/generate_voice_design', {
+            text: description,
+            language: 'Auto',
+            voice_description: 'Speak like a warm, enthusiastic Pokémon professor sharing a discovery with a young trainer. Use a friendly, curious, slightly theatrical academic tone, with clear enunciation and natural pauses.'
+        });
+        if (requestId !== ttsRequestId || !detailPanel.contains(audio)) return;
+        const audioUrl = findAudioUrl(response.data);
+        if (!audioUrl) throw new Error('The voice service did not return playable audio.');
+
+        audio.src = audioUrl;
+        audio.hidden = false;
+        audio.load();
+        currentTtsAudio = audio;
+        status.textContent = 'Professor voice is ready.';
+        try {
+            await audio.play();
+            status.textContent = 'Reading the Pokédex entry aloud.';
+        } catch {
+            status.textContent = 'Audio is ready. Press play to listen.';
+        }
+    } catch (error) {
+        if (requestId !== ttsRequestId || !detailPanel.contains(status)) return;
+        console.error('Could not generate Pokédex audio.', error);
+        status.textContent = error.message || 'Could not create audio. Please try again.';
+        status.dataset.type = 'error';
+    } finally {
+        if (requestId === ttsRequestId && detailPanel.contains(button)) {
+            button.disabled = false;
+            button.textContent = 'Read entry aloud';
+        }
+    }
+}
 function addToTeam(pokemon) {
     if (!teamReady || team.length >= 6 || team.some(member => member.id === pokemon.id)) return;
     team.push({
@@ -201,10 +320,10 @@ function renderTeam() {
             <img class="slot-image" src="${pokemon.image || artworkUrl(pokemon.id)}" alt="" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png'">
             <span class="slot-name">${titleCase(pokemon.name)}</span>
             <span class="slot-meta">${(pokemon.types || []).map(type => type.slice(0, 3)).join(' / ')}</span>
-            <button class="remove-button" type="button" data-id="${pokemon.id}" aria-label="Remove ${titleCase(pokemon.name)} from team">×</button>
+            <button class="remove-button" type="button" data-id="${pokemon.id}" aria-label="Remove ${titleCase(pokemon.name)} from team">Ãƒâ€”</button>
         </div>`).join('');
     const empty = Array.from({ length: 6 - team.length }, (_, index) => `
-        <div class="empty-slot"><span class="slot-number">0${team.length + index + 1}</span><span>Choose a Pokémon to fill this spot</span></div>`).join('');
+        <div class="empty-slot"><span class="slot-number">0${team.length + index + 1}</span><span>Choose a PokÃƒÂ©mon to fill this spot</span></div>`).join('');
     teamSlots.innerHTML = filled + empty;
     teamSlots.querySelectorAll('.remove-button').forEach(button => button.addEventListener('click', event => {
         event.stopPropagation();
@@ -272,7 +391,7 @@ onAuthStateChanged(auth, async user => {
     if (selectedPokemon) renderDetails(selectedPokemon);
     accountLink.hidden = true;
     signOutButton.hidden = false;
-    setAccountStatus('Syncing team…', 'syncing');
+    setAccountStatus('Syncing teamÃ¢â‚¬Â¦', 'syncing');
     try {
         const userTeamRef = doc(db, 'users', user.uid);
         const userTeamSnapshot = await getDoc(userTeamRef);
