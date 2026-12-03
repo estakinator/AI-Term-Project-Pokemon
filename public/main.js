@@ -143,7 +143,7 @@ function renderTeam() {
     clearButton.disabled = team.length === 0;
     teamMessage.textContent = team.length === 6 ? 'Looking like a champion team.' : team.length ? `${6 - team.length} more ${6 - team.length === 1 ? 'spot' : 'spots'} to fill.` : 'A team of six is waiting to happen.';
     const filled = team.map((pokemon, index) => `
-        <div class="team-slot">
+        <div class="team-slot" role="button" tabindex="0" data-id="${pokemon.id}" aria-label="View ${titleCase(pokemon.name)} stats">
             <span class="slot-number">0${index + 1}</span>
             <img class="slot-image" src="${pokemon.image || artworkUrl(pokemon.id)}" alt="" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.id}.png'">
             <span class="slot-name">${titleCase(pokemon.name)}</span>
@@ -153,7 +153,22 @@ function renderTeam() {
     const empty = Array.from({ length: 6 - team.length }, (_, index) => `
         <div class="empty-slot"><span class="slot-number">0${team.length + index + 1}</span><span>Choose a Pokémon to fill this spot</span></div>`).join('');
     teamSlots.innerHTML = filled + empty;
-    teamSlots.querySelectorAll('.remove-button').forEach(button => button.addEventListener('click', () => removeFromTeam(Number(button.dataset.id))));
+    teamSlots.querySelectorAll('.remove-button').forEach(button => button.addEventListener('click', event => {
+        event.stopPropagation();
+        removeFromTeam(Number(button.dataset.id));
+    }));
+    teamSlots.querySelectorAll('.team-slot').forEach(slot => {
+        const openStats = () => showDetails(Number(slot.dataset.id));
+        slot.addEventListener('click', event => {
+            if (!event.target.closest('.remove-button')) openStats();
+        });
+        slot.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openStats();
+            }
+        });
+    });
 }
 
 searchInput.addEventListener('input', () => {

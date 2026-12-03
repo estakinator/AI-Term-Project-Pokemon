@@ -2,3 +2,5 @@
 
 /* Full-width team layout */
 .builder-layout{grid-template-columns:1fr;gap:22px}.team-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:53px;gap:9px;flex:1}.team-slot,.empty-slot{min-width:0;height:53px}.team-slot{padding:0 9px}.team-slot .slot-meta{font-size:8px}@media(max-width:560px){.team-slots{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:53px}.team-slot{gap:6px;padding:0 7px}.team-slot .slot-image{width:32px;height:32px}.team-slot .slot-meta{display:none}.empty-slot{padding:0 8px;gap:7px;font-size:10px}}
+
+.team-slot[role=button]{cursor:pointer;transition:border-color .15s,background .15s}.team-slot[role=button]:hover,.team-slot[role=button]:focus-visible{border-color:#90a471;background:#f1f4e8;outline:none}.team-slot[role=button]:focus-visible{box-shadow:0 0 0 2px #82985f40}
