@@ -16,7 +16,7 @@
 
 .contact-heading h1 {
     margin: 0;
-    font-size: clamp(44px, 7vw, 64px);
+    font-size: clamp(52.8px, 8.4vw, 76.8px);
     line-height: 1;
     letter-spacing: -3px;
 }
@@ -32,7 +32,7 @@
     max-width: 410px;
     margin: 16px auto 0;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 15.6px;
     line-height: 1.7;
 }
 
@@ -49,7 +49,7 @@
 .contact-card label {
     display: block;
     margin: 16px 0 7px;
-    font-size: 11px;
+    font-size: 13.2px;
     font-weight: 600;
 }
 
@@ -62,7 +62,7 @@
     background: #fff;
     padding: 12px;
     color: var(--ink);
-    font: 13px var(--sans);
+    font: 15.6px var(--sans);
     outline: none;
 }
 
@@ -98,7 +98,7 @@
     border-radius: 5px;
     background: var(--green);
     color: white;
-    font: 600 12px var(--sans);
+    font: 600 14.4px var(--sans);
     cursor: pointer;
 }
 
@@ -110,7 +110,7 @@
     min-height: 18px;
     margin: 12px 0 7px;
     color: #a32630;
-    font-size: 11px;
+    font-size: 13.2px;
     line-height: 1.5;
 }
 
@@ -122,7 +122,7 @@
     margin: 11px 0 0;
     color: var(--muted);
     text-align: center;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .contact-page .login-footer {
